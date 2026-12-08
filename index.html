@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Crew Duty Roster &middot; SAS</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --navy:#00185E; --navy-900:#00103F; --navy-700:#0A2A6B; --navy-500:#173E86;
+    --blue:#003DF5; --blue-600:#0130CC; --blue-050:#EDF2FF;
+    --sky:#85CCF7; --sky-2:#78B6DC; --sky-050:#EAF3FC;
+    --red:#E4002B; --nor:#D81E05; --nor-700:#A81605;
+    --ink:#0E1B2A; --muted:#5A6B7B;
+    --line:#E3E9F0; --line-2:#EFF3F7;
+    --bg:#F4F6FA; --card:#ffffff; --lay:#B26A00;
+    --radius:16px;
+    --shadow:0 1px 2px rgba(0,24,94,.04),0 10px 28px rgba(0,24,94,.07);
+    --mono:"SFMono-Regular",Consolas,"Liberation Mono",Menlo,monospace;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{-webkit-text-size-adjust:100%}
+  body{font-family:'Inter',-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    background:var(--bg);color:var(--ink);font-size:14px;line-height:1.5;-webkit-font-smoothing:antialiased}
+  h1,h2,h3,.display{font-family:'Manrope','Inter',sans-serif}
+  a{color:inherit;text-decoration:none}
+  .wrap{max-width:1180px;margin:0 auto;padding:0 22px}
+
+  /* ---------- Top bar ---------- */
+  .topbar{position:sticky;top:0;z-index:30;background:rgba(255,255,255,.92);backdrop-filter:saturate(180%) blur(12px);
+    border-bottom:1px solid var(--line)}
+  .topbar .wrap{display:flex;align-items:center;gap:26px;height:66px}
+  .logo{display:flex;align-items:center;gap:14px;min-width:0}
+  .sas-logo{height:30px;width:auto;display:block}
+  .wm-fallback{display:none;font-family:'Manrope',sans-serif;font-weight:800;font-style:italic;font-size:26px;
+    letter-spacing:.5px;color:var(--navy);transform:skewX(-8deg);line-height:1}
+  .logo .divider{width:1px;height:26px;background:var(--line)}
+  .logo .tagline{font-size:10px;letter-spacing:2.6px;text-transform:uppercase;color:var(--muted);font-weight:600;white-space:nowrap}
+  .navlinks{display:flex;gap:4px;margin-left:auto}
+  .navlinks a{font-size:13.5px;font-weight:600;color:var(--muted);padding:8px 15px;border-radius:999px;transition:.15s}
+  .navlinks a:hover{color:var(--navy);background:var(--sky-050)}
+  .navlinks a.active{color:#fff;background:var(--navy)}
+  .navbadge{font-family:var(--mono);font-size:11px;font-weight:600;color:var(--navy);border:1px solid var(--line);
+    background:#fff;padding:7px 13px;border-radius:999px;white-space:nowrap}
+
+  /* ---------- Hero ---------- */
+  .hero{position:relative;overflow:hidden;color:#fff;padding:46px 0 42px;
+    background:radial-gradient(120% 150% at 86% -20%,rgba(133,204,247,.55),transparent 52%),
+               linear-gradient(120deg,#00103F 0%,#00185E 46%,#0A2A6B 100%)}
+  .hero::after{content:"";position:absolute;left:0;right:0;bottom:0;height:2px;
+    background:linear-gradient(90deg,var(--sky),transparent 55%)}
+  .hero .wrap{position:relative;z-index:1}
+  .eyebrow{font-size:11px;letter-spacing:3px;text-transform:uppercase;color:var(--sky);font-weight:700}
+  .hero h1{font-family:'Manrope';font-size:34px;font-weight:800;letter-spacing:-.4px;margin:8px 0 6px}
+  .hero .sub{font-family:var(--mono);font-size:13px;color:#B9D3EC}
+  .hero .chips{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}
+  .hchip{display:inline-flex;align-items:center;gap:8px;background:rgba(255,255,255,.08);
+    border:1px solid rgba(255,255,255,.16);border-radius:999px;padding:7px 15px;font-size:12.5px;font-weight:600}
+  .hchip span{color:#9FBCDA}
+  .hchip b{font-family:var(--mono);font-weight:700;color:#fff}
+
+  /* ---------- Layout ---------- */
+  main{padding:26px 0 40px}
+  .panel{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);
+    margin-bottom:20px;overflow:hidden}
+  .panel-hd{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 22px;border-bottom:1px solid var(--line-2)}
+  .panel-hd h2{font-size:12px;letter-spacing:2.4px;text-transform:uppercase;color:var(--navy);font-weight:800}
+  .panel-hd .hint{font-family:var(--mono);font-size:10.5px;color:var(--muted);letter-spacing:.4px;text-align:right}
+
+  /* ---------- Crew strip ---------- */
+  .crew{display:grid;grid-template-columns:repeat(5,1fr)}
+  .crew > div{padding:16px 22px;border-right:1px solid var(--line-2)}
+  .crew > div:last-child{border-right:0}
+  .crew .k{font-size:10.5px;letter-spacing:1.6px;text-transform:uppercase;color:var(--muted);font-weight:700}
+  .crew .v{font-size:15px;font-weight:700;margin-top:5px;color:var(--navy)}
+  .crew .v.mono{font-family:var(--mono);letter-spacing:.5px;font-weight:600}
+
+  /* ---------- Tables ---------- */
+  table{width:100%;border-collapse:collapse}
+  th,td{padding:12px 22px;text-align:left;border-bottom:1px solid var(--line-2);font-size:13px}
+  thead th{font-size:10.5px;letter-spacing:1.4px;text-transform:uppercase;color:var(--muted);font-weight:700;background:#FBFCFE}
+  tbody tr:last-child td{border-bottom:0}
+  tbody tr:hover{background:#F7FAFE}
+  td.mono,th.mono{font-family:var(--mono);letter-spacing:.5px}
+  .pill{display:inline-block;font-family:var(--mono);font-size:11px;font-weight:700;padding:3px 9px;border-radius:999px;letter-spacing:.4px}
+  .pill.sas{background:var(--blue-050);color:var(--navy)}
+  .pill.nor{background:#FCE9E6;color:var(--nor-700)}
+  .badge-base{font-family:var(--mono);font-weight:700;font-size:12px;border:1.5px solid var(--navy);color:var(--navy);border-radius:6px;padding:2px 8px}
+
+  /* ---------- Week tabs ---------- */
+  .tabs{display:flex;flex-wrap:wrap;gap:8px;padding:16px 22px;background:#FBFCFE;border-bottom:1px solid var(--line-2)}
+  .tab{cursor:pointer;border:1px solid var(--line);background:#fff;border-radius:12px;padding:9px 13px;min-width:94px;
+    text-align:left;font-family:inherit;color:var(--ink);transition:.15s;line-height:1.3}
+  .tab:hover{border-color:var(--blue);box-shadow:0 6px 16px rgba(0,61,245,.13);transform:translateY(-1px)}
+  .tab .t-n{font-size:10px;letter-spacing:1px;color:var(--muted);font-weight:800;text-transform:uppercase}
+  .tab .t-d{font-size:11.5px;font-weight:700;font-family:var(--mono);color:var(--navy)}
+  .tab .t-b{font-size:10px;font-family:var(--mono);color:var(--muted)}
+  .tab.active{background:linear-gradient(135deg,var(--navy),var(--navy-700));border-color:var(--navy)}
+  .tab.active .t-n{color:#B9D3EC}
+  .tab.active .t-d{color:#fff}
+  .tab.active .t-b{color:#8FB0D4}
+  .tab.active.nor{background:linear-gradient(135deg,var(--nor-700),var(--nor));border-color:var(--nor)}
+  .tab.active.nor .t-n{color:#F8C6BF}.tab.active.nor .t-d{color:#fff}.tab.active.nor .t-b{color:#EBA99F}
+
+  /* ---------- Week head ---------- */
+  .weekhead{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:16px 22px;border-bottom:1px solid var(--line-2)}
+  .weekhead .wl{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+  .weekhead .wl h3{font-family:'Manrope';font-size:20px;font-weight:800;letter-spacing:-.2px;color:var(--navy)}
+  .weekhead .wl .wk-date{font-family:var(--mono);font-size:12.5px;color:var(--muted)}
+  .weekhead .wl .wk-type{font-size:12.5px;font-weight:600;color:var(--muted)}
+  .weekhead .wr{display:flex;gap:26px}
+  .stat{text-align:right}
+  .stat .k{font-size:10px;letter-spacing:1.4px;text-transform:uppercase;color:var(--muted);font-weight:700}
+  .stat .v{font-family:var(--mono);font-size:17px;font-weight:700;margin-top:3px;color:var(--navy)}
+
+  /* ---------- Day grid ---------- */
+  .days{display:grid;grid-template-columns:repeat(auto-fill,minmax(252px,1fr));gap:14px;padding:18px 22px}
+  .day{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:#fff;display:flex;flex-direction:column;transition:.15s}
+  .day:hover{box-shadow:0 10px 26px rgba(0,24,94,.08);transform:translateY(-1px)}
+  .day.off{background:#F8FAFD;opacity:.95}
+  .day-hd{display:flex;align-items:center;justify-content:space-between;padding:11px 14px;border-bottom:1px solid var(--line-2)}
+  .day.nor .day-hd{background:#FEF6F4}
+  .day-hd .dt{font-size:13px;font-weight:700;color:var(--navy)}
+  .day-hd .dt small{display:block;font-size:9.5px;letter-spacing:1.8px;text-transform:uppercase;color:var(--muted);font-weight:800}
+  .chip{font-family:var(--mono);font-size:10.5px;font-weight:700;letter-spacing:1px;padding:4px 9px;border-radius:999px;
+    color:#fff;background:linear-gradient(135deg,var(--navy),var(--navy-500))}
+  .chip.nor{background:linear-gradient(135deg,var(--nor-700),var(--nor))}
+  .chip.off{background:#8A96A2}
+  .day-body{padding:12px 14px;flex:1}
+  .times{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-bottom:11px}
+  .times div{text-align:center;border:1px solid var(--line-2);border-radius:9px;padding:6px 2px;background:#FBFCFE}
+  .times .k{font-size:8.5px;letter-spacing:1px;text-transform:uppercase;color:var(--muted);font-weight:800}
+  .times .v{font-family:var(--mono);font-size:13px;font-weight:700;margin-top:2px;color:var(--navy)}
+  .legs{width:100%;border-collapse:collapse;font-size:12px}
+  .legs th{font-size:9px;letter-spacing:1px;padding:3px 4px;border-bottom:1px solid var(--line-2);background:transparent;color:var(--muted)}
+  .legs td{padding:5px 4px;border-bottom:1px solid var(--line-2);font-family:var(--mono);letter-spacing:.3px}
+  .legs tr:last-child td{border-bottom:0}
+  .legs .flt{font-weight:700;color:var(--navy)}
+  .day.nor .legs .flt{color:var(--nor-700)}
+  .legs .reg{color:var(--muted);font-size:10.5px}
+  .dayfoot{margin-top:11px;padding-top:9px;border-top:1px dashed var(--line);font-size:11px;color:var(--muted);
+    display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+  .dayfoot .lay{color:var(--lay);font-weight:700}
+  .offnote{display:flex;align-items:center;justify-content:center;height:100%;min-height:128px;color:#9AA6B2;
+    font-size:12px;letter-spacing:1.4px;text-transform:uppercase;font-weight:700}
+
+  /* ---------- Season + legend ---------- */
+  .season{display:grid;grid-template-columns:repeat(4,1fr)}
+  .season > div{padding:18px 22px;border-right:1px solid var(--line-2)}
+  .season > div:last-child{border-right:0}
+  .season .k{font-size:10.5px;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);font-weight:700}
+  .season .v{font-family:var(--mono);font-size:23px;font-weight:700;margin-top:5px;color:var(--navy)}
+  .legend{display:flex;gap:20px;flex-wrap:wrap;padding:14px 22px;font-size:11.5px;color:var(--muted);border-top:1px solid var(--line-2)}
+  .legend span{display:inline-flex;align-items:center;gap:7px}
+  .swatch{width:12px;height:12px;border-radius:3px;display:inline-block}
+  .footnote{padding:13px 22px;font-size:11px;color:var(--muted);border-top:1px solid var(--line-2);font-family:var(--mono);letter-spacing:.3px}
+  .pagefoot{text-align:center;font-size:11px;color:#8A96A2;font-family:var(--mono);letter-spacing:.5px;padding:6px 0 30px}
+  @media (max-width:860px){
+    .crew{grid-template-columns:repeat(2,1fr)}
+    .season{grid-template-columns:repeat(2,1fr)}
+    .logo .tagline,.logo .divider{display:none}
+    .hero h1{font-size:27px}
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <a class="logo" href="index.html">
+      <!-- Put your own logo image next to this file and point src at it.
+           Default expects "sas-logo.png" in the same folder. -->
+      <img class="sas-logo" alt="SAS" src="SAS.png"
+        onerror="this.style.display='none';document.getElementById('wmFallback').style.display='inline-block';">
+      <span id="wmFallback" class="wm-fallback">SAS</span>
+      <span class="divider"></span>
+      <span class="tagline">Scandinavian&nbsp;Airlines</span>
+    </a>
+    <nav class="navlinks">
+      <a class="active" href="index.html">Crew Roster</a>
+      <a href="routes.html">Route Roster</a>
+    </nav>
+    <span class="navbadge">Winter 2026/27</span>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="wrap">
+    <div class="eyebrow">Flight Operations &middot; Crew Scheduling</div>
+    <h1>Crew Duty Roster</h1>
+    <div class="sub">08 DEC &ndash; 28 FEB &middot; WINTER SEASON &middot; WEEKS 1&ndash;12</div>
+    <div class="chips">
+      <span class="hchip">Line <b>SK-00001</b></span>
+      <span class="hchip">Base <b>GOT / ARN / CPH</b></span>
+      <span class="hchip">Types <b>A320neo &middot; B737 MAX 8</b></span>
+    </div>
+  </div>
+</section>
+
+<main class="wrap">
+
+  <div class="panel">
+    <div class="panel-hd"><h2>Crew Identification</h2><span class="hint">SENIORITY 2008 &middot; LINE HOLDER</span></div>
+    <div class="crew">
+      <div><div class="k">Name</div><div class="v">Tim. Engstr&ouml;m</div></div>
+      <div><div class="k">Staff ID</div><div class="v mono">SK-00001</div></div>
+      <div><div class="k">Rank</div><div class="v">Captain</div></div>
+      <div><div class="k">Type Ratings</div><div class="v mono">A320 &middot; B738</div></div>
+      <div><div class="k">Home Base</div><div class="v mono">GOT / ARN / CPH</div></div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-hd"><h2>Weekly Base Rotation</h2><span class="hint">AIRCRAFT &amp; BASE ASSIGNMENT</span></div>
+    <table>
+      <thead>
+        <tr><th style="width:70px">Week</th><th>Dates</th><th>Airline / Aircraft</th><th class="mono">Base</th><th class="mono">Line</th></tr>
+      </thead>
+      <tbody id="rotBody"></tbody>
+    </table>
+  </div>
+
+  <div class="panel">
+    <div class="panel-hd"><h2>Duty Detail &mdash; Day by Day</h2><span class="hint">ALL TIMES LOCAL &middot; 24H</span></div>
+    <div class="tabs" id="tabs"></div>
+    <div id="weekView"></div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-hd"><h2>Season Summary</h2><span class="hint">CUMULATIVE &middot; WK 1&ndash;12</span></div>
+    <div class="season" id="season"></div>
+    <div class="legend">
+      <span><i class="swatch" style="background:var(--navy)"></i> Flight duty (FLT)</span>
+      <span><i class="swatch" style="background:#8A96A2"></i> Day off (OFF)</span>
+      <span><i class="swatch" style="background:var(--lay)"></i> Night stop / layover</span>
+      <span style="margin-left:auto">Block = airborne time &middot; Duty = report to off</span>
+    </div>
+    <div class="footnote" id="footnote"></div>
+  </div>
+
+  <div class="pagefoot">SAS Flight Operations &middot; Internal crew document &middot; Not for operational use</div>
+
+</main>
+
+<script>
+/* ============================================================
+   DATA
+   ============================================================ */
+const WEEK_START = [
+  [2025,11,8],[2025,11,15],[2025,11,22],[2025,11,29],
+  [2026,0,5],[2026,0,12],[2026,0,19],[2026,0,26],
+  [2026,1,2],[2026,1,9],[2026,1,16],[2026,1,23]
+];
+const DOW = ['SUN','MON','TUE','WED','THU','FRI','SAT'];
+const MON = ['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];
+
+const WEEKS = [
+  {n:1 , dates:'8\u201314 DEC' , base:'GOT', airline:'SAS',       ac:'A320neo',     theme:'sas', tpl:'GOT', line:'SK-7412'},
+  {n:2 , dates:'15\u201321 DEC', base:'ARN', airline:'SAS',       ac:'A320neo',     theme:'sas', tpl:'ARN', line:'SK-7412'},
+  {n:3 , dates:'22\u201328 DEC', base:'CPH', airline:'Norwegian', ac:'737 MAX 8',   theme:'nor', tpl:'CPH', line:'DY-3305'},
+  {n:4 , dates:'29 DEC\u20134 JAN', base:'GOT', airline:'SAS',     ac:'A320neo',     theme:'sas', tpl:'GOT', line:'SK-7413'},
+  {n:5 , dates:'5\u201311 JAN' , base:'ARN', airline:'SAS',       ac:'A320neo',     theme:'sas', tpl:'ARN', line:'SK-7413'},
+  {n:6 , dates:'12\u201318 JAN', base:'CPH', airline:'Norwegian', ac:'737 MAX 8',   theme:'nor', tpl:'CPH', line:'DY-3306'},
+  {n:7 , dates:'19\u201325 JAN', base:'GOT', airline:'SAS',       ac:'A320neo',     theme:'sas', tpl:'GOT', line:'SK-7414'},
+  {n:8 , dates:'26 JAN\u20131 FEB', base:'ARN', airline:'SAS',    ac:'A320neo',     theme:'sas', tpl:'ARN', line:'SK-7414'},
+  {n:9 , dates:'2\u20138 FEB' , base:'CPH', airline:'Norwegian', ac:'737 MAX 8',   theme:'nor', tpl:'CPH', line:'DY-3307'},
+  {n:10, dates:'9\u201315 FEB' , base:'GOT', airline:'SAS',       ac:'A320neo',     theme:'sas', tpl:'GOT', line:'SK-7415'},
+  {n:11, dates:'16\u201322 FEB', base:'ARN', airline:'SAS',       ac:'A320neo',     theme:'sas', tpl:'ARN', line:'SK-7415'},
+  {n:12, dates:'23\u201328 FEB', base:'CPH', airline:'Norwegian', ac:'737 MAX 8',   theme:'nor', tpl:'CPH', line:'DY-3308'}
+];
+
+const GOT = [
+  {code:'FLT', report:'06:10', off:'15:10', layover:'', legs:[
+    {flt:'SK169', from:'GOT', to:'CPH', dep:'07:10', arr:'08:20', blk:70},
+    {flt:'SK162', from:'CPH', to:'GOT', dep:'09:10', arr:'10:20', blk:70},
+    {flt:'SK163', from:'GOT', to:'CPH', dep:'11:10', arr:'12:20', blk:70},
+    {flt:'SK1466',from:'CPH', to:'GOT', dep:'13:10', arr:'14:20', blk:70}
+  ]},
+  {code:'FLT', report:'08:20', off:'17:40', layover:'FRA', legs:[
+    {flt:'SK1477',from:'GOT', to:'OSL', dep:'09:25', arr:'10:25', blk:60},
+    {flt:'SK488', from:'OSL', to:'ARN', dep:'11:15', arr:'12:15', blk:60},
+    {flt:'SK155', from:'ARN', to:'GOT', dep:'13:05', arr:'14:05', blk:60},
+    {flt:'SK897', from:'GOT', to:'FRA', dep:'14:55', arr:'16:40', blk:105}
+  ]},
+  {code:'FLT', report:'05:50', off:'13:20', layover:'', legs:[
+    {flt:'SK898', from:'FRA', to:'GOT', dep:'06:50', arr:'08:35', blk:105},
+    {flt:'SK169', from:'GOT', to:'CPH', dep:'09:25', arr:'10:35', blk:70},
+    {flt:'SK162', from:'CPH', to:'GOT', dep:'11:25', arr:'12:35', blk:70}
+  ]},
+  {code:'OFF'},
+  {code:'FLT', report:'05:50', off:'17:00', layover:'', legs:[
+    {flt:'SK143', from:'GOT', to:'ARN', dep:'06:50', arr:'07:50', blk:60},
+    {flt:'SK1528',from:'ARN', to:'LHR', dep:'08:40', arr:'10:55', blk:135},
+    {flt:'SK1529',from:'LHR', to:'ARN', dep:'11:45', arr:'14:05', blk:140},
+    {flt:'SK142', from:'ARN', to:'GOT', dep:'14:55', arr:'15:55', blk:60}
+  ]},
+  {code:'OFF'},
+  {code:'OFF'}
+];
+
+const ARN = [
+  {code:'FLT', report:'06:20', off:'16:40', layover:'', legs:[
+    {flt:'SK1401',from:'ARN', to:'CPH', dep:'07:20', arr:'08:30', blk:70},
+    {flt:'SK1404',from:'CPH', to:'ARN', dep:'09:20', arr:'10:30', blk:70},
+    {flt:'SK573', from:'ARN', to:'FRA', dep:'11:20', arr:'13:05', blk:105},
+    {flt:'SK574', from:'FRA', to:'ARN', dep:'13:55', arr:'15:45', blk:110}
+  ]},
+  {code:'FLT', report:'07:00', off:'15:50', layover:'AMS', legs:[
+    {flt:'SK1491',from:'ARN', to:'CPH', dep:'08:00', arr:'09:10', blk:70},
+    {flt:'SK1494',from:'CPH', to:'ARN', dep:'10:00', arr:'11:10', blk:70},
+    {flt:'SK557', from:'ARN', to:'AMS', dep:'12:00', arr:'14:10', blk:130}
+  ]},
+  {code:'FLT', report:'06:00', off:'13:20', layover:'', legs:[
+    {flt:'SK558', from:'AMS', to:'ARN', dep:'07:00', arr:'09:10', blk:130},
+    {flt:'SK2642',from:'ARN', to:'BER', dep:'10:00', arr:'11:25', blk:85},
+    {flt:'SK2643',from:'BER', to:'ARN', dep:'12:15', arr:'13:40', blk:85}
+  ]},
+  {code:'OFF'},
+  {code:'FLT', report:'05:30', off:'16:45', layover:'', legs:[
+    {flt:'SK1413',from:'ARN', to:'CPH', dep:'06:30', arr:'07:40', blk:70},
+    {flt:'SK1406',from:'CPH', to:'ARN', dep:'08:30', arr:'09:40', blk:70},
+    {flt:'SK1691',from:'ARN', to:'AMS', dep:'10:30', arr:'12:45', blk:135},
+    {flt:'SK1692',from:'AMS', to:'ARN', dep:'13:35', arr:'15:50', blk:135}
+  ]},
+  {code:'OFF'},
+  {code:'OFF'}
+];
+
+const CPH = [
+  {code:'FLT', report:'06:00', off:'15:40', layover:'', legs:[
+    {flt:'DY932', from:'CPH', to:'OSL', dep:'07:00', arr:'08:05', blk:65},
+    {flt:'DY933', from:'OSL', to:'CPH', dep:'08:55', arr:'10:00', blk:65},
+    {flt:'DY1502',from:'CPH', to:'PRG', dep:'10:50', arr:'12:30', blk:100},
+    {flt:'DY1503',from:'PRG', to:'CPH', dep:'13:20', arr:'15:00', blk:100}
+  ]},
+  {code:'FLT', report:'06:20', off:'11:35', layover:'AGP', legs:[
+    {flt:'DY1180',from:'CPH', to:'AGP', dep:'07:20', arr:'11:05', blk:225}
+  ]},
+  {code:'FLT', report:'06:10', off:'16:50', layover:'', legs:[
+    {flt:'DY1181',from:'AGP', to:'CPH', dep:'07:10', arr:'10:50', blk:220},
+    {flt:'DY1508',from:'CPH', to:'BUD', dep:'11:40', arr:'13:30', blk:110},
+    {flt:'DY1509',from:'BUD', to:'CPH', dep:'14:20', arr:'16:10', blk:110}
+  ]},
+  {code:'OFF'},
+  {code:'FLT', report:'06:50', off:'16:05', layover:'', legs:[
+    {flt:'DY1052',from:'CPH', to:'LGW', dep:'07:50', arr:'09:45', blk:115},
+    {flt:'DY1053',from:'LGW', to:'CPH', dep:'10:35', arr:'12:30', blk:115},
+    {flt:'DY1212',from:'CPH', to:'MAN', dep:'13:20', arr:'15:25', blk:125}
+  ]},
+  {code:'OFF'},
+  {code:'OFF'}
+];
+
+const TEMPLATES = { GOT:GOT, ARN:ARN, CPH:CPH };
+const REG_SAS = ['SE-ROA','SE-ROB','SE-ROC','SE-ROD','SE-ROE','SE-ROF','SE-ROG','SE-ROH','SE-ROJ','SE-ROK','SE-ROL','SE-ROM'];
+const REG_NOR = ['SE-RTA','SE-RTB','SE-RTC','SE-RTD','LN-BKA','LN-BKB','LN-BKC','LN-BKD'];
+
+/* ============================================================
+   HELPERS
+   ============================================================ */
+const hm = t => { const p=t.split(':'); return (+p[0])*60 + (+p[1]); };
+const fmt = m => Math.floor(m/60)+':'+String(m%60).padStart(2,'0');
+const dateFor = (wi,di) => { const s=WEEK_START[wi]; const d=new Date(s[0],s[1],s[2]); d.setDate(d.getDate()+di); return d; };
+const regFor = (wi,di,li,airline) => {
+  const pool = airline==='SAS'?REG_SAS:REG_NOR;
+  return pool[(wi*3 + di*2 + li*5) % pool.length];
+};
+
+/* ============================================================
+   RENDER: rotation overview
+   ============================================================ */
+document.getElementById('rotBody').innerHTML = WEEKS.map(w=>`
+  <tr>
+    <td class="mono"><b>${w.n}</b></td>
+    <td class="mono">${w.dates}</td>
+    <td><span class="pill ${w.theme}">${w.airline}</span> &nbsp;${w.ac}</td>
+    <td><span class="badge-base">${w.base}</span></td>
+    <td class="mono">${w.line}</td>
+  </tr>`).join('');
+
+/* ============================================================
+   RENDER: tabs + week view
+   ============================================================ */
+const tabsEl = document.getElementById('tabs');
+const viewEl = document.getElementById('weekView');
+let active = 0;
+
+WEEKS.forEach((w,i)=>{
+  const b=document.createElement('button');
+  b.className='tab'+(w.theme==='nor'?' nor':'');
+  b.innerHTML=`<div class="t-n">Wk ${w.n}</div><div class="t-d">${w.dates}</div><div class="t-b">${w.base} &middot; ${w.ac}</div>`;
+  b.onclick=()=>{ active=i; draw(); };
+  tabsEl.appendChild(b);
+});
+
+function weekStats(w){
+  const tpl=TEMPLATES[w.tpl];
+  let blk=0, dutyDays=0, offDays=0, lay=0;
+  tpl.forEach(d=>{
+    if(d.code==='OFF'){ offDays++; }
+    else { dutyDays++; d.legs.forEach(l=>blk+=l.blk); if(d.layover) lay++; }
+  });
+  return {blk,dutyDays,offDays,lay};
+}
+
+function draw(){
+  [...tabsEl.children].forEach((b,i)=>b.classList.toggle('active', i===active));
+  const w=WEEKS[active];
+  const tpl=TEMPLATES[w.tpl];
+  const st=weekStats(w);
+  const isNor = w.theme==='nor';
+
+  const head=`
+    <div class="weekhead">
+      <div class="wl">
+        <h3>Week ${w.n}</h3>
+        <span class="wk-date">${w.dates}</span>
+        <span class="pill ${w.theme}">${w.airline}</span>
+        <span class="badge-base">${w.base}</span>
+        <span class="wk-type">${w.ac}</span>
+      </div>
+      <div class="wr">
+        <div class="stat"><div class="k">Block Hrs</div><div class="v">${fmt(st.blk)}</div></div>
+        <div class="stat"><div class="k">Duty Days</div><div class="v">${st.dutyDays}</div></div>
+        <div class="stat"><div class="k">Days Off</div><div class="v">${st.offDays}</div></div>
+        <div class="stat"><div class="k">Night Stops</div><div class="v">${st.lay}</div></div>
+      </div>
+    </div>`;
+
+  const days=tpl.map((d,di)=>{
+    const dt=dateFor(active,di);
+    const dow=DOW[dt.getDay()];
+    const dateLabel=`${dt.getDate()} ${MON[dt.getMonth()]}`;
+
+    if(d.code==='OFF'){
+      return `<div class="day off">
+        <div class="day-hd">
+          <div class="dt"><small>${dow}</small>${dateLabel}</div>
+          <span class="chip off">OFF</span>
+        </div>
+        <div class="offnote">Day Off</div>
+      </div>`;
+    }
+
+    const duty = hm(d.off) - hm(d.report);
+    let blk=0; d.legs.forEach(l=>blk+=l.blk);
+
+    const rows=d.legs.map((l,li)=>{
+      const reg=regFor(active,di,li,w.airline);
+      return `<tr>
+        <td class="flt">${l.flt}</td>
+        <td>${l.from}<span style="color:#9aa7b3">&rarr;</span>${l.to}</td>
+        <td>${l.dep}&ndash;${l.arr}</td>
+        <td class="reg">${reg}</td>
+      </tr>`;
+    }).join('');
+
+    return `<div class="day ${isNor?'nor':''}">
+      <div class="day-hd">
+        <div class="dt"><small>${dow}</small>${dateLabel}</div>
+        <span class="chip ${isNor?'nor':''}">FLT</span>
+      </div>
+      <div class="day-body">
+        <div class="times">
+          <div><div class="k">Report</div><div class="v">${d.report}</div></div>
+          <div><div class="k">Off</div><div class="v">${d.off}</div></div>
+          <div><div class="k">Duty</div><div class="v">${fmt(duty)}</div></div>
+        </div>
+        <table class="legs">
+          <thead><tr><th>FLT</th><th>ROUTE</th><th>STA&#8211;STD</th><th>REG</th></tr></thead>
+          <tbody>${rows}</tbody>
+        </table>
+        <div class="dayfoot">
+          <span>Block ${fmt(blk)} &middot; ${d.legs.length} sector${d.legs.length>1?'s':''}</span>
+          ${d.layover?`<span class="lay">&#9788; Layover ${d.layover}</span>`:`<span>Home base ${w.base}</span>`}
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+
+  viewEl.innerHTML = head + `<div class="days">${days}</div>`;
+}
+
+/* ============================================================
+   RENDER: season summary
+   ============================================================ */
+(function(){
+  let totBlk=0, duty=0, off=0, lay=0;
+  WEEKS.forEach(w=>{ const s=weekStats(w); totBlk+=s.blk; duty+=s.dutyDays; off+=s.offDays; lay+=s.lay; });
+  document.getElementById('season').innerHTML=`
+    <div><div class="k">Total Block Hours</div><div class="v">${fmt(totBlk)}</div></div>
+    <div><div class="k">Duty Days (12 wk)</div><div class="v">${duty}</div></div>
+    <div><div class="k">Days Off (12 wk)</div><div class="v">${off}</div></div>
+    <div><div class="k">Night Stops</div><div class="v">${lay}</div></div>`;
+  const d=new Date();
+  document.getElementById('footnote').textContent =
+    'Generated '+d.toISOString().slice(0,16).replace('T',' ')+'Z \u00b7 Roster ref SK/WINTER/LH-7412';
+})();
+
+draw();
+</script>
+</body>
+</html>

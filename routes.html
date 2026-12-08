@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Route Roster &middot; SAS</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --navy:#00185E; --navy-900:#00103F; --navy-700:#0A2A6B; --navy-500:#173E86;
+    --blue:#003DF5; --blue-600:#0130CC; --blue-050:#EDF2FF;
+    --sky:#85CCF7; --sky-2:#78B6DC; --sky-050:#EAF3FC;
+    --red:#E4002B; --nor:#D81E05; --nor-700:#A81605;
+    --ink:#0E1B2A; --muted:#5A6B7B;
+    --line:#E3E9F0; --line-2:#EFF3F7;
+    --bg:#F4F6FA; --card:#ffffff;
+    --radius:16px;
+    --shadow:0 1px 2px rgba(0,24,94,.04),0 10px 28px rgba(0,24,94,.07);
+    --mono:"SFMono-Regular",Consolas,"Liberation Mono",Menlo,monospace;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{-webkit-text-size-adjust:100%}
+  body{font-family:'Inter',-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    background:var(--bg);color:var(--ink);font-size:14px;line-height:1.5;-webkit-font-smoothing:antialiased}
+  h1,h2,h3,.display{font-family:'Manrope','Inter',sans-serif}
+  a{color:inherit;text-decoration:none}
+  .wrap{max-width:1180px;margin:0 auto;padding:0 22px}
+
+  /* ---------- Top bar ---------- */
+  .topbar{position:sticky;top:0;z-index:30;background:rgba(255,255,255,.92);backdrop-filter:saturate(180%) blur(12px);
+    border-bottom:1px solid var(--line)}
+  .topbar .wrap{display:flex;align-items:center;gap:26px;height:66px}
+  .logo{display:flex;align-items:center;gap:14px;min-width:0}
+  .sas-logo{height:30px;width:auto;display:block}
+  .wm-fallback{display:none;font-family:'Manrope',sans-serif;font-weight:800;font-style:italic;font-size:26px;
+    letter-spacing:.5px;color:var(--navy);transform:skewX(-8deg);line-height:1}
+  .logo .divider{width:1px;height:26px;background:var(--line)}
+  .logo .tagline{font-size:10px;letter-spacing:2.6px;text-transform:uppercase;color:var(--muted);font-weight:600;white-space:nowrap}
+  .navlinks{display:flex;gap:4px;margin-left:auto}
+  .navlinks a{font-size:13.5px;font-weight:600;color:var(--muted);padding:8px 15px;border-radius:999px;transition:.15s}
+  .navlinks a:hover{color:var(--navy);background:var(--sky-050)}
+  .navlinks a.active{color:#fff;background:var(--navy)}
+  .navbadge{font-family:var(--mono);font-size:11px;font-weight:600;color:var(--navy);border:1px solid var(--line);
+    background:#fff;padding:7px 13px;border-radius:999px;white-space:nowrap}
+
+  /* ---------- Hero ---------- */
+  .hero{position:relative;overflow:hidden;color:#fff;padding:46px 0 42px;
+    background:radial-gradient(120% 150% at 86% -20%,rgba(133,204,247,.55),transparent 52%),
+               linear-gradient(120deg,#00103F 0%,#00185E 46%,#0A2A6B 100%)}
+  .hero::after{content:"";position:absolute;left:0;right:0;bottom:0;height:2px;
+    background:linear-gradient(90deg,var(--sky),transparent 55%)}
+  .hero .wrap{position:relative;z-index:1}
+  .eyebrow{font-size:11px;letter-spacing:3px;text-transform:uppercase;color:var(--sky);font-weight:700}
+  .hero h1{font-family:'Manrope';font-size:34px;font-weight:800;letter-spacing:-.4px;margin:8px 0 6px}
+  .hero .sub{font-family:var(--mono);font-size:13px;color:#B9D3EC}
+  .hero .chips{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}
+  .hchip{display:inline-flex;align-items:center;gap:8px;background:rgba(255,255,255,.08);
+    border:1px solid rgba(255,255,255,.16);border-radius:999px;padding:7px 15px;font-size:12.5px;font-weight:600}
+  .hchip span{color:#9FBCDA}
+  .hchip b{font-family:var(--mono);font-weight:700;color:#fff}
+
+  /* ---------- Layout ---------- */
+  main{padding:26px 0 40px}
+  .panel{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);
+    margin-bottom:20px;overflow:hidden}
+  .panel-hd{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 22px;border-bottom:1px solid var(--line-2)}
+  .panel-hd h2{font-size:12px;letter-spacing:2.4px;text-transform:uppercase;color:var(--navy);font-weight:800}
+  .panel-hd .hint{font-family:var(--mono);font-size:10.5px;color:var(--muted);letter-spacing:.4px;text-align:right}
+
+  /* ---------- Assignment strip ---------- */
+  .crew{display:grid;grid-template-columns:repeat(4,1fr)}
+  .crew > div{padding:16px 22px;border-right:1px solid var(--line-2)}
+  .crew > div:last-child{border-right:0}
+  .crew .k{font-size:10.5px;letter-spacing:1.6px;text-transform:uppercase;color:var(--muted);font-weight:700}
+  .crew .v{font-size:15px;font-weight:700;margin-top:5px;color:var(--navy)}
+  .crew .v.mono{font-family:var(--mono);letter-spacing:.5px;font-weight:600}
+
+  /* ---------- Controls ---------- */
+  .controls{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:14px 22px;background:#FBFCFE;border-bottom:1px solid var(--line-2)}
+  .controls .lbl{font-size:10px;letter-spacing:1.6px;text-transform:uppercase;color:var(--muted);font-weight:800;margin-right:2px}
+  .chip-btn{cursor:pointer;font-family:inherit;font-size:12.5px;font-weight:600;padding:7px 14px;border:1px solid var(--line);
+    background:#fff;color:var(--ink);border-radius:999px;transition:.15s}
+  .chip-btn:hover{border-color:var(--blue);color:var(--navy)}
+  .chip-btn.active{background:var(--navy);border-color:var(--navy);color:#fff}
+  .chip-btn.nor.active{background:var(--nor);border-color:var(--nor)}
+
+  /* ---------- Tables ---------- */
+  table{width:100%;border-collapse:collapse}
+  th,td{padding:12px 22px;text-align:left;border-bottom:1px solid var(--line-2);font-size:13px}
+  thead th{font-size:10.5px;letter-spacing:1.4px;text-transform:uppercase;color:var(--muted);font-weight:700;background:#FBFCFE;
+    position:sticky;top:0;z-index:2}
+  tbody tr:last-child td{border-bottom:0}
+  tbody tr:hover{background:#F7FAFE}
+  td.mono,th.mono{font-family:var(--mono);letter-spacing:.5px}
+  .badge-base{font-family:var(--mono);font-weight:700;font-size:12px;border:1.5px solid var(--navy);color:var(--navy);border-radius:6px;padding:2px 8px}
+  .rt{font-family:var(--mono);font-weight:700;letter-spacing:.4px;color:var(--navy)}
+  .rt .arr{color:var(--sky-2);font-weight:400}
+  .city{display:block;font-size:10.5px;color:var(--muted);font-family:'Inter',sans-serif;font-weight:500;letter-spacing:.2px;margin-top:1px}
+  .monthrow td{background:linear-gradient(90deg,var(--blue-050),transparent);font-family:var(--mono);font-size:11px;
+    letter-spacing:2px;text-transform:uppercase;font-weight:700;color:var(--navy)}
+  .wkcell{font-family:var(--mono);color:var(--muted);font-size:12px}
+  .datecell{font-weight:700;white-space:nowrap;color:var(--navy)}
+  .datecell small{display:block;font-family:var(--mono);font-size:10.5px;color:var(--muted);font-weight:600}
+  .scroll{max-height:660px;overflow:auto}
+
+  /* ---------- Frequency ---------- */
+  .freq{padding:8px 22px 18px}
+  .frow{display:grid;grid-template-columns:74px 1fr 46px;align-items:center;gap:14px;padding:6px 0}
+  .frow .code{font-family:var(--mono);font-weight:700;font-size:12.5px;color:var(--navy)}
+  .frow .code .city{display:inline;font-size:10px;color:var(--muted);margin-left:6px;font-family:'Inter',sans-serif;font-weight:500}
+  .bar{height:14px;background:#EEF1F6;border-radius:999px;overflow:hidden}
+  .bar > i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,var(--navy),var(--sky-2))}
+  .bar.nor > i{background:linear-gradient(90deg,var(--nor),#F2664F)}
+  .frow .n{font-family:var(--mono);font-weight:700;font-size:12.5px;text-align:right;color:var(--navy)}
+
+  /* ---------- Season ---------- */
+  .season{display:grid;grid-template-columns:repeat(4,1fr)}
+  .season > div{padding:18px 22px;border-right:1px solid var(--line-2)}
+  .season > div:last-child{border-right:0}
+  .season .k{font-size:10.5px;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);font-weight:700}
+  .season .v{font-family:var(--mono);font-size:23px;font-weight:700;margin-top:5px;color:var(--navy)}
+  .footnote{padding:13px 22px;font-size:11px;color:var(--muted);border-top:1px solid var(--line-2);font-family:var(--mono);letter-spacing:.3px}
+  .pagefoot{text-align:center;font-size:11px;color:#8A96A2;font-family:var(--mono);letter-spacing:.5px;padding:6px 0 30px}
+  @media (max-width:860px){
+    .crew{grid-template-columns:repeat(2,1fr)}
+    .season{grid-template-columns:repeat(2,1fr)}
+    .logo .tagline,.logo .divider{display:none}
+    .hero h1{font-size:27px}
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <a class="logo" href="index.html">
+      <!-- Put your own logo image next to this file and point src at it.
+           Default expects "sas-logo.png" in the same folder. -->
+      <img class="sas-logo" alt="SAS" src="SAS.png"
+        onerror="this.style.display='none';document.getElementById('wmFallback').style.display='inline-block';">
+      <span id="wmFallback" class="wm-fallback">SAS</span>
+      <span class="divider"></span>
+      <span class="tagline">Scandinavian&nbsp;Airlines</span>
+    </a>
+    <nav class="navlinks">
+      <a href="index.html">Crew Roster</a>
+      <a class="active" href="routes.html">Route Roster</a>
+    </nav>
+    <span class="navbadge">Winter 2026/27</span>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="wrap">
+    <div class="eyebrow">Flight Operations &middot; Network Planning</div>
+    <h1>Aircraft Route Roster</h1>
+    <div class="sub">DEC 2026 &ndash; FEB 2027 &middot; INBOUND ROTATIONS TO BASE &middot; WK 1&ndash;12</div>
+    <div class="chips">
+      <span class="hchip">Rotations <b>166</b></span>
+      <span class="hchip">Origins <b>11</b></span>
+      <span class="hchip">Bases <b>GOT &middot; ARN &middot; CPH</b></span>
+    </div>
+  </div>
+</section>
+
+<main class="wrap">
+
+  <div class="panel">
+    <div class="panel-hd"><h2>Assignment</h2><span class="hint">LINE HOLDER &middot; ROTATING BASE</span></div>
+    <div class="crew">
+      <div><div class="k">Crew</div><div class="v">Tim. Engstr&ouml;m</div></div>
+      <div><div class="k">Staff ID</div><div class="v mono">SK-00001</div></div>
+      <div><div class="k">Base Rotation</div><div class="v mono">GOT &middot; ARN &middot; CPH</div></div>
+      <div><div class="k">Roster Ref</div><div class="v mono">SK</div></div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-hd"><h2>Inbound Route Matrix</h2><span class="hint">2 ROTATIONS / DAY &middot; ORIGIN &rarr; BASE</span></div>
+    <div class="controls" id="monControls">
+      <span class="lbl">Period</span>
+      <button class="chip-btn active" data-mon="DEC">Dec 2026</button>
+      <button class="chip-btn" data-mon="JAN">Jan 2027</button>
+      <button class="chip-btn" data-mon="FEB">Feb 2027</button>
+      <button class="chip-btn" data-mon="ALL">Full Season</button>
+    </div>
+    <div class="controls" id="baseControls" style="border-bottom:1px solid var(--line-2)">
+      <span class="lbl">Base</span>
+      <button class="chip-btn active" data-base="ALL">All</button>
+      <button class="chip-btn" data-base="GOT">GOT</button>
+      <button class="chip-btn" data-base="ARN">ARN</button>
+      <button class="chip-btn nor" data-base="CPH">CPH</button>
+      <span class="lbl" style="margin-left:auto">Rows</span><span class="hint" id="rowCount" style="font-family:var(--mono);color:var(--navy);font-weight:700"></span>
+    </div>
+    <div class="scroll">
+      <table>
+        <thead>
+          <tr>
+            <th style="width:64px">Wk</th>
+            <th style="width:156px">Date</th>
+            <th style="width:96px" class="mono">Base</th>
+            <th>Flight 1</th>
+            <th>Flight 2</th>
+          </tr>
+        </thead>
+        <tbody id="rtBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-hd"><h2>Origin Frequency</h2><span class="hint" id="freqScope">FULL SEASON &middot; ALL BASES</span></div>
+    <div class="freq" id="freq"></div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-hd"><h2>Season Summary</h2><span class="hint">CUMULATIVE</span></div>
+    <div class="season" id="season"></div>
+    <div class="footnote" id="footnote"></div>
+  </div>
+
+  <div class="pagefoot">SAS Flight Operations &middot; Internal network document &middot; Not for operational use</div>
+
+</main>
+
+<script>
+/* ============================================================
+   SOURCE DATA    format:  MON:DAY:BASE:FLIGHT1:FLIGHT2
+   ============================================================ */
+const RAW = `
+DEC:9:GOT:LLA-GOT:GOT-GVA(SK2621)
+DEC:10:GOT:LLA-GOT:AGP-GOT
+DEC:11:GOT:ALC-GOT:ARN-GOT
+DEC:12:GOT:CPH-GOT-:SZG-GOT
+DEC:13:GOT:ZRH-GOT:AGP-GOT
+DEC:14:GOT:AMS-GOT:GVA-GOT
+
+DEC:15:ARN:PRG-ARN:DUB-ARN
+DEC:16:ARN:SZG-ARN:AMS-ARN
+DEC:17:ARN:OSD-ARN:NCE-ARN
+DEC:18:ARN:BRU-ARN:BRU-ARN
+DEC:19:ARN:ZRH-ARN:LLA-ARN
+DEC:20:ARN:INN-ARN:PRG-ARN
+DEC:21:ARN:CDG-ARN:AMS-ARN
+
+DEC:22:CPH:PRG-CPH:LGW-CPH
+DEC:23:CPH:AMS-CPH:OSL-CPH
+DEC:24:CPH:BER-CPH:BUD-CPH
+DEC:25:CPH:NCE-CPH:PRG-CPH
+DEC:26:CPH:BSL-CPH:SPU-CPH
+DEC:27:CPH:AMS-CPH:ZRH-CPH
+DEC:28:CPH:CDG-CPH:PRG-CPH
+`;
+
+const CITY = {
+  PRG:'Prague', VIE:'Vienna', GVA:'Geneva', MXP:'Milan MXP', AMS:'Amsterdam',
+  CDG:'Paris CDG', FCO:'Rome FCO', BCN:'Barcelona', ZRH:'Zurich', AGP:'M&aacute;laga',
+  INN:'Innsbruck', GOT:'Gothenburg', ARN:'Stockholm', CPH:'Copenhagen', SZG: 'Salzburg', LLA: 'Luleå', ALC: 'Alicante', SPU: 'Split', OSL: 'Oslo', OSD: 'Östersund Åre', LGW: 'London Gatwick', DUB: 'Dublin', BUD: 'Budapest', BSL: 'Basel', BER: 'Berlin', NCE: 'Nice', BRU: 'Brussels'
+};
+const MONI = { DEC:11, JAN:0, FEB:1 };
+const MONLABEL = { DEC:'December 2026', JAN:'January 2027', FEB:'February 2027' };
+const DOW = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+
+const ROUTES = RAW.trim().split('\n').map(line=>{
+  const [mon,day,base,f1,f2] = line.split(':');
+  const yr = mon==='DEC' ? 2026 : 2027;
+  const dt = new Date(yr, MONI[mon], +day);
+  return { mon, day:+day, yr, base, f1, f2, dt, dow:DOW[dt.getDay()] };
+});
+const ANCHOR = new Date(2026,11,8);
+ROUTES.forEach(r=> r.wk = Math.floor((r.dt - ANCHOR)/86400000/7) + 1 );
+
+const origin = rt => rt.split('-')[0];
+const dest   = rt => rt.split('-')[1];
+
+let curMon = 'DEC', curBase = 'ALL';
+
+function rows(){
+  return ROUTES.filter(r => (curMon==='ALL' || r.mon===curMon) && (curBase==='ALL' || r.base===curBase));
+}
+
+function render(){
+  const list = rows();
+  document.getElementById('rowCount').textContent = list.length + ' rows';
+
+  let html = '', lastMon = '';
+  if(curMon==='ALL'){
+    list.forEach(r=>{
+      if(r.mon!==lastMon){ html += `<tr class="monthrow"><td colspan="5">${MONLABEL[r.mon]}</td></tr>`; lastMon=r.mon; }
+      html += rowHTML(r);
+    });
+  } else {
+    html = list.map(rowHTML).join('');
+  }
+  document.getElementById('rtBody').innerHTML = html ||
+    `<tr><td colspan="5" style="color:#8A96A2">No rotations in this selection.</td></tr>`;
+
+  const counts = {};
+  list.forEach(r=>[r.f1,r.f2].forEach(rt=>{ const o=origin(rt); counts[o]=(counts[o]||0)+1; }));
+  const max = Math.max(1, ...Object.values(counts));
+  const sorted = Object.entries(counts).sort((a,b)=> b[1]-a[1] || a[0].localeCompare(b[0]));
+  const isNor = curBase==='CPH';
+  document.getElementById('freqScope').innerHTML =
+    (curMon==='ALL'?'FULL SEASON':MONLABEL[curMon].toUpperCase()) + ' \u00b7 ' + (curBase==='ALL'?'ALL BASES':curBase);
+  document.getElementById('freq').innerHTML = sorted.map(([c,n])=>`
+    <div class="frow">
+      <div class="code">${c}<span class="city">${CITY[c]||''}</span></div>
+      <div class="bar ${isNor?'nor':''}"><i style="width:${(n/max*100).toFixed(1)}%"></i></div>
+      <div class="n">${n}</div>
+    </div>`).join('');
+}
+
+function rowHTML(r){
+  return `<tr>
+    <td class="wkcell">${r.wk}</td>
+    <td class="datecell">${r.dow} ${r.day} ${r.mon}<small>${r.yr}</small></td>
+    <td><span class="badge-base">${r.base}</span></td>
+    <td><span class="rt">${origin(r.f1)}<span class="arr">&rarr;</span>${dest(r.f1)}</span><span class="city">${CITY[origin(r.f1)]||''} &rarr; ${CITY[dest(r.f1)]||''}</span></td>
+    <td><span class="rt">${origin(r.f2)}<span class="arr">&rarr;</span>${dest(r.f2)}</span><span class="city">${CITY[origin(r.f2)]||''} &rarr; ${CITY[dest(r.f2)]||''}</span></td>
+  </tr>`;
+}
+
+document.querySelectorAll('#monControls .chip-btn').forEach(b=>{
+  b.onclick=()=>{
+    curMon=b.dataset.mon;
+    document.querySelectorAll('#monControls .chip-btn').forEach(x=>x.classList.toggle('active', x===b));
+    render();
+  };
+});
+document.querySelectorAll('#baseControls .chip-btn').forEach(b=>{
+  b.onclick=()=>{
+    curBase=b.dataset.base;
+    document.querySelectorAll('#baseControls .chip-btn').forEach(x=>x.classList.toggle('active', x===b));
+    render();
+  };
+});
+
+(function(){
+  const total = ROUTES.length * 2;
+  const dests = new Set(); ROUTES.forEach(r=>[r.f1,r.f2].forEach(rt=>dests.add(origin(rt))));
+  const byBase = {GOT:0,ARN:0,CPH:0}; ROUTES.forEach(r=>byBase[r.base]++);
+  document.getElementById('season').innerHTML = `
+    <div><div class="k">Inbound Rotations</div><div class="v">${total}</div></div>
+    <div><div class="k">Distinct Origins</div><div class="v">${dests.size}</div></div>
+    <div><div class="k">Days Covered</div><div class="v">${ROUTES.length}</div></div>
+    <div><div class="k">Base Split G/A/C</div><div class="v" style="font-size:17px">${byBase.GOT}/${byBase.ARN}/${byBase.CPH}</div></div>`;
+  const d = new Date();
+  document.getElementById('footnote').textContent =
+    'Generated '+d.toISOString().slice(0,16).replace('T',' ')+'Z \u00b7 Source: weekly route roster \u00b7 Wk = Tue-based week (Wk1 starts Tue 8 Dec 2026)';
+})();
+
+render();
+</script>
+</body>
+</html>
